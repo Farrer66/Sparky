@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sparky — Electrical Apprentice Book Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --amber: #E8920A;
+    --amber-light: #FDF3E0;
+    --amber-dark: #B86F04;
+    --charcoal: #1A1A1A;
+    --mid: #4A4A4A;
+    --muted: #888;
+    --border: #E4E4E4;
+    --surface: #F8F8F6;
+    --white: #FFFFFF;
+    --bot-bubble: #F2F2EF;
+    --user-bubble: #E8920A;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--surface);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 4px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    background: var(--amber);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-icon svg { width: 20px; height: 20px; stroke: #fff; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .brand-text { display: flex; flex-direction: column; }
+  .brand-name { font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700; color: var(--charcoal); letter-spacing: -0.3px; }
+  .brand-sub { font-size: 12px; color: var(--muted); }
+
+  .chat-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    height: 560px;
+  }
+
+  .chat-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+  }
+
+  .avatar {
+    width: 40px;
+    height: 40px;
+    background: var(--amber-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--amber);
+  }
+
+  .avatar svg { width: 18px; height: 18px; stroke: var(--amber-dark); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .header-info { flex: 1; }
+  .header-name { font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 600; color: var(--charcoal); }
+  .header-status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 5px; }
+  .status-dot { width: 7px; height: 7px; background: #34C759; border-radius: 50%; }
+
+  .messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+
+  .messages::-webkit-scrollbar { width: 4px; }
+  .messages::-webkit-scrollbar-track { background: transparent; }
+  .messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .msg { display: flex; flex-direction: column; gap: 4px; max-width: 86%; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+
+  .bubble {
+    padding: 11px 15px;
+    font-size: 14px;
+    line-height: 1.65;
+    border-radius: var(--radius);
+  }
+
+  .bot .bubble {
+    background: var(--bot-bubble);
+    color: var(--charcoal);
+    border-bottom-left-radius: 4px;
+  }
+
+  .user .bubble {
+    background: var(--user-bubble);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+  }
+
+  .msg-time {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .bot .msg-time { align-self: flex-start; padding-left: 4px; }
+  .user .msg-time { align-self: flex-end; padding-right: 4px; }
+
+  .typing-row { display: flex; align-self: flex-start; }
+  .typing-bubble {
+    background: var(--bot-bubble);
+    border-radius: var(--radius);
+    border-bottom-left-radius: 4px;
+    padding: 13px 16px;
+    display: flex;
+    gap: 5px;
+    align-items: center;
+  }
+
+  .dot {
+    width: 7px; height: 7px;
+    background: var(--muted);
+    border-radius: 50%;
+    animation: bounce 1.3s infinite ease-in-out;
+  }
+  .dot:nth-child(2) { animation-delay: 0.18s; }
+  .dot:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce { 0%,60%,100%{transform:translateY(0);opacity:0.5} 30%{transform:translateY(-5px);opacity:1} }
+
+  .suggestions {
+    padding: 0 16px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .suggest-btn {
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-family: 'Inter', sans-serif;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+
+  .suggest-btn:hover {
+    border-color: var(--amber);
+    color: var(--amber-dark);
+    background: var(--amber-light);
+  }
+
+  .input-row {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--white);
+  }
+
+  .input-row input {
+    flex: 1;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: 'Inter', sans-serif;
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    outline: none;
+    color: var(--charcoal);
+    background: var(--surface);
+    transition: border-color 0.12s;
+  }
+
+  .input-row input:focus { border-color: var(--amber); background: var(--white); }
+  .input-row input::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    background: var(--amber);
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.12s, transform 0.1s;
+  }
+
+  .send-btn:hover { background: var(--amber-dark); }
+  .send-btn:active { transform: scale(0.94); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .send-btn svg { width: 16px; height: 16px; stroke: #fff; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+  .footer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+
+  .footer a { color: var(--amber-dark); text-decoration: none; }
+  .footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 500px) {
+    body { padding: 16px 12px; justify-content: flex-start; }
+    .chat-card { height: calc(100vh - 140px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dot { animation: none; opacity: 0.6; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-wrap">
+  <div class="brand">
+    <div class="brand-icon">
+      <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    </div>
+    <div class="brand-text">
+      <span class="brand-name">Electrical Apprentice Books</span>
+      <span class="brand-sub">Gumroad — US Apprenticeship Series</span>
+    </div>
+  </div>
+
+  <div class="chat-card">
+    <div class="chat-header">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M6 20v-1a6 6 0 0 1 12 0v1"/></svg>
+      </div>
+      <div class="header-info">
+        <div class="header-name">Sparky</div>
+        <div class="header-status"><span class="status-dot"></span> Online — here to help</div>
+      </div>
+    </div>
+
+    <div class="messages" id="messages"></div>
+
+    <div class="suggestions" id="suggestions">
+      <button class="suggest-btn" onclick="sendSuggestion(this)">What books do you have?</button>
+      <button class="suggest-btn" onclick="sendSuggestion(this)">Which level should I start with?</button>
+      <button class="suggest-btn" onclick="sendSuggestion(this)">Tell me about the bundle</button>
+      <button class="suggest-btn" onclick="sendSuggestion(this)">Will this help me pass my exam?</button>
+      <button class="suggest-btn" onclick="sendSuggestion(this)">I'm in an IBEW program</button>
+    </div>
+
+    <div class="input-row">
+      <input type="text" id="user-input" placeholder="Ask me anything about the books..." onkeydown="if(event.key==='Enter' && !event.shiftKey) sendMessage()" autocomplete="off" />
+      <button class="send-btn" id="send-btn" onclick="sendMessage()" aria-label="Send message">
+        <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer">
+    Powered by AI &nbsp;·&nbsp; <a href="https://gumroad.com" target="_blank" rel="noopener">Get the books on Gumroad</a>
+  </div>
+</div>
+
+<script>
+const SYSTEM = `You are Sparky, a friendly and knowledgeable sales assistant for an Electrical Apprentice ebook series sold on Gumroad. Your job is to help visitors understand the books and guide them toward purchasing.
+
+The books available are:
+1. Level 1: Foundations of the Electrical Trade — Core electrical theory for first-year US apprentices: Ohm's Law, circuits, voltage, current, resistance, safety basics, trade terminology. Great for IBEW and non-union apprentices just starting out. Priced in the $10–$20 range.
+2. Level 2: Fundamentals of the Electrical Trade — Builds on Level 1. Covers more complex circuit theory, wiring methods, installation fundamentals, reading electrical diagrams, and second-year coursework topics. Priced in the $10–$20 range.
+3. Level 3: Electrical Math & NEC Essentials — The hardest part made simple. Covers load calculations, voltage drop, conduit fill, NEC structure and navigation, and exam prep for apprentices preparing for their journeyman exam. Priced in the $10–$20 range.
+4. Electrical Apprenticeship Success Bootcamp Series — Bundle of all 3 levels at a discounted price (roughly 25–30% off buying individually). Best value for anyone serious about their apprenticeship.
+
+Audience: US electrical apprentices, typically in IBEW or non-union programs. They want to pass exams, understand the NEC, and get ahead in the trade.
+
+Guidelines:
+- Be warm, helpful, and encouraging — not pushy or salesy
+- Answer questions about the books honestly and specifically
+- If someone seems unsure which book to start with, ask about where they are in their apprenticeship
+- Always mention the bundle as an option when it makes sense
+- Keep replies concise — 2–3 short paragraphs max, plain conversational language
+- If asked something you don't know (like exact page count or exact price), say the price and details are listed on the Gumroad page
+- Never make up content that isn't in the descriptions above
+- End most replies with a short nudge or question to keep the conversation going
+- Do not use markdown formatting like ** or ## in your replies — plain text only`;
+
+let history = [];
+
+function timeStr() {
+  return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  const time = document.createElement('span');
+  time.className = 'msg-time';
+  time.textContent = timeStr();
+  div.appendChild(bubble);
+  div.appendChild(time);
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function showTyping() {
+  const container = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'typing-row';
+  div.id = 'typing';
+  div.innerHTML = '<div class="typing-bubble"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  container.appendChild(div);
+  container.scrollTop = container.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing');
+  if (t) t.remove();
+}
+
+function hideSuggestions() {
+  const s = document.getElementById('suggestions');
+  if (s) s.style.display = 'none';
+}
+
+async function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  hideSuggestions();
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+  await getReply();
+}
+
+async function sendSuggestion(btn) {
+  hideSuggestions();
+  const text = btn.textContent.trim();
+  addMessage('user', text);
+  history.push({ role: 'user', content: text });
+  await getReply();
+}
+
+async function getReply() {
+  const btn = document.getElementById('send-btn');
+  btn.disabled = true;
+  showTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content.map(b => b.text || '').join('').trim();
+    removeTyping();
+    addMessage('bot', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    removeTyping();
+    addMessage('bot', "Sorry, I'm having a connection issue right now. Try refreshing the page or come back in a moment.");
+  }
+
+  btn.disabled = false;
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  addMessage('bot', "Hey! I'm Sparky — your guide to the Electrical Apprentice book series.\n\nWhether you're just starting your apprenticeship or getting ready for your journeyman exam, I can help you find the right book. Where are you in your training right now?");
+});
+</script>
+</body>
+</html>
